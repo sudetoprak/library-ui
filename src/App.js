@@ -20,7 +20,10 @@ function App() {
 
   useEffect(() => { refreshData(); }, []);
 
-  const refreshData = () => { getBooks(); getRentals(); };
+  const refreshData = async () => { 
+    await getBooks(); 
+    await getRentals(); 
+  };
 
   const getBooks = async () => {
     try {
@@ -49,7 +52,7 @@ function App() {
       await axios.post(`${API_URL}/Books`, bookToSend);
       alert("Kitap başarıyla eklendi!");
       setNewBook({ title: "", author: "", stockCount: 1, isbn: "" });
-      getBooks();
+      await getBooks();
       setActiveTab("list"); // Eklendikten sonra listeye atar
     } catch (err) { alert("Ekleme hatası! Stoğu dogru giriniz."); }
   };
@@ -68,7 +71,7 @@ function App() {
       });
       alert(" Kitap kiralandı!");
       setFullName(""); setEmail("");
-      refreshData();
+      await refreshData();
       setActiveTab("history"); // Kiralayınca takip ekranına atar
     } catch (err) {
       alert(err.response?.data?.error || "Hata oluştu!");
@@ -80,7 +83,7 @@ function App() {
     try {
       await axios.post(`${API_URL}/Rentals/return/${rentalId}`);
       alert("İade alındı!");
-      refreshData();
+      await refreshData();
     } catch (err) { alert("İade hatası!"); }
   };
 
@@ -90,7 +93,7 @@ function App() {
       try {
         await axios.delete(`${API_URL}/Books/${bookId}`);
         alert("Kitap başarıyla silindi.");
-        getBooks(); // Listeyi güncelle
+        await getBooks(); // Listeyi güncelle
       } catch (err) {
         alert("Silme hatası! Kitap kiralık durumda olabilir.");
       }
