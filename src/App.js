@@ -6,7 +6,7 @@ import 'bootstrap/dist/css/bootstrap.min.css';
 import BookForm from './components/BookForm';
 import BookList from './components/BookList';
 import RentalList from './components/RentalList';
-
+// Ana Uygulama Bileşeni
 function App() {
   const [books, setBooks] = useState([]);
   const [rentals, setRentals] = useState([]);
