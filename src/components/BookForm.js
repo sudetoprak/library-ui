@@ -18,11 +18,12 @@ const BookForm = ({ newBook, setNewBook, onAdd }) => (
         <div className="col-md-2">
           {/* C# 'StockCount' bekliyor */}
           <input type="number" className="form-control" placeholder="Stok" 
-            value={newBook.stockCount} onChange={e => setNewBook({...newBook, stockCount: Number(e.target.value)})} />
+          min={0} required
+          value={newBook.stockCount} onChange={e => setNewBook({...newBook, stockCount: Number(e.target.value)})} />
         </div>
         <div className="col-md-2">
           {/* C# 'Isbn' bekliyor */}
-          <input type="text" className="form-control" placeholder="ISBN" 
+          <input type="text" className="form-control" placeholder="ISBN" required 
             value={newBook.isbn} onChange={e => setNewBook({...newBook, isbn: e.target.value})} />
         </div>
         <div className="col-md-2">
@@ -32,4 +33,4 @@ const BookForm = ({ newBook, setNewBook, onAdd }) => (
     </div>
   </div>
 );
-export default BookForm;
+export default BookForm;  

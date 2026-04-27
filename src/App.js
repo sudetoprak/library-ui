@@ -1,25 +1,52 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import 'bootstrap/dist/css/bootstrap.min.css';
-
+import Login from './components/Login';
 // Bileşenler
 import BookForm from './components/BookForm';
 import BookList from './components/BookList';
 import RentalList from './components/RentalList';
 // Ana Uygulama Bileşeni
+
+
+
+function getRoleFromToken(token) {
+  try {
+    const payload = JSON.parse(atob(token.split('.')[1]));
+    return payload["http://schemas.microsoft.com/ws/2008/06/identity/claims/role"] || null;
+  } catch {
+    return null;
+  }
+}
+
+
 function App() {
   const [books, setBooks] = useState([]);
   const [rentals, setRentals] = useState([]);
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [newBook, setNewBook] = useState({ title: "", author: "", stockCount: 1, isbn: "" });
-  
+  const [isLoggedIn, setIsLoggedIn] = useState(!!localStorage.getItem("token"));
+  const [userRole, setUserRole] = useState(() => {
+  const token = localStorage.getItem("token");
+  return token ? getRoleFromToken(token) : null;
+});
+
+const isAdmin = userRole === "Admin";
+const isStaff = userRole === "Staff";
+const isMember = userRole === "Member";
+const isAdminOrStaff = isAdmin || isStaff;
   const [activeTab, setActiveTab] = useState("list"); 
 
   const API_URL = "https://localhost:64610/api";
 
-  useEffect(() => { refreshData(); }, []);
-
+useEffect(() => {
+  const token = localStorage.getItem("token");
+  if (token) {
+    axios.defaults.headers.common["Authorization"] = `Bearer ${token}`;
+  }
+  refreshData();
+}, []);
   const refreshData = async () => { 
     await getBooks(); 
     await getRentals(); 
@@ -100,13 +127,22 @@ function App() {
     }
   };
 
+
+if (!isLoggedIn) return <Login onLogin={() => {
+  const token = localStorage.getItem("token");
+  setUserRole(getRoleFromToken(token));
+  setIsLoggedIn(true);
+}} />;
+
   return (
     <div className="container py-5">
       <div className="text-center mb-5">
         <h1 className="fw-bold text-primary display-5"> Kutuphane Sistemi</h1>
         <div className="btn-group mt-4 shadow-sm border rounded-3 overflow-hidden">
           <button className={`btn px-4 py-2 ${activeTab === "list" ? "btn-primary" : "btn-light text-primary"}`} onClick={() => setActiveTab("list")}>📖 Kitapları Gör & Kirala</button>
+          {isAdmin && (
           <button className={`btn px-4 py-2 ${activeTab === "add" ? "btn-primary" : "btn-light text-primary"}`} onClick={() => setActiveTab("add")}>➕ Yeni Kitap Tanımla</button>
+          )}
           <button className={`btn px-4 py-2 ${activeTab === "history" ? "btn-primary" : "btn-light text-primary"}`} onClick={() => setActiveTab("history")}>🔄 İade & Takip</button>
         </div>
       </div>
@@ -114,23 +150,24 @@ function App() {
       <div className="row justify-content-center">
         <div className="col-lg-11">
           
-          {/* LİSTELEME VE KİRALAMA */}
           {activeTab === "list" && (
-            <div>
-              <div className="card shadow-sm border-0 p-4 mb-4 bg-light rounded-4">
-                <h5 className="fw-bold mb-3 text-secondary"> Kiralayan Bilgileri</h5>
-                <div className="row g-3">
-                  <div className="col-md-6">
-                    <input type="text" className="form-control form-control-lg border-0 shadow-sm" placeholder="Ad Soyad" value={fullName} onChange={e => setFullName(e.target.value)} />
-                  </div>
-                  <div className="col-md-6">
-                    <input type="email" className="form-control form-control-lg border-0 shadow-sm" placeholder="E-posta" value={email} onChange={e => setEmail(e.target.value)} />
-                  </div>
-                </div>
-              </div>
-              <BookList books={books} onRent={rentBook} onDelete={deleteBook} />
-            </div>
-          )}
+  <div>
+    {isAdminOrStaff && (
+      <div className="card shadow-sm border-0 p-4 mb-4 bg-light rounded-4">
+        <h5 className="fw-bold mb-3 text-secondary"> Kiralayan Bilgileri</h5>
+        <div className="row g-3">
+          <div className="col-md-6">
+            <input type="text" className="form-control form-control-lg border-0 shadow-sm" placeholder="Ad Soyad" value={fullName} onChange={e => setFullName(e.target.value)} />
+          </div>
+          <div className="col-md-6">
+            <input type="email" className="form-control form-control-lg border-0 shadow-sm" placeholder="E-posta" value={email} onChange={e => setEmail(e.target.value)} />
+          </div>
+        </div>
+      </div>
+    )}
+    <BookList books={books} onRent={isAdminOrStaff ? rentBook : null} onDelete={isAdmin ? deleteBook : null} />
+  </div>
+)}
 
           {/* EKLEME */}
           {activeTab === "add" && (
@@ -143,7 +180,7 @@ function App() {
           {/* EMANET TAKİBİ */}
           {activeTab === "history" && (
             <div className="card shadow-sm border-0 rounded-4 overflow-hidden">
-              <RentalList rentals={rentals} onReturn={returnBook} />
+              <RentalList rentals={rentals} onReturn={isAdminOrStaff ? returnBook : null} />
             </div>
           )}
 
