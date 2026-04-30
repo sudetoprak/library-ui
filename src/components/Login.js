@@ -12,8 +12,8 @@ function Login({ onLogin }) {
     e.preventDefault();
     try {
       const res = await axios.post(`${API_URL}/Auth/login`, { email, password });
-      localStorage.setItem("token", res.data.token);  // token'ı sakla
-      onLogin();  // App.js'e haber ver
+      localStorage.setItem("token", res.data.token);
+      onLogin();
     } catch (err) {
       setError("Email veya şifre hatalı!");
     }
@@ -25,13 +25,25 @@ function Login({ onLogin }) {
       {error && <div className="alert alert-danger">{error}</div>}
       <form onSubmit={handleLogin}>
         <div className="mb-3">
-          <input type="email" className="form-control" placeholder="E-posta"
-            value={email} onChange={e => setEmail(e.target.value)} required />
+          <input
+            type="email"
+            className="form-control"
+            placeholder="E-posta"
+            value={email}
+            onChange={e => setEmail(e.target.value)}
+            required
+          />
         </div>
         <div className="mb-3">
-          <input type="password" className="form-control" placeholder="Şifre"
-            value={password} onChange={e => setPassword(e.target.value)} 
-              required minLength={6} />
+          <input
+            type="password"
+            className="form-control"
+            placeholder="Şifre"
+            value={password}
+            onChange={e => setPassword(e.target.value)}
+            required
+            minLength={6}
+          />
         </div>
         <button type="submit" className="btn btn-primary w-100">Giriş Yap</button>
       </form>
